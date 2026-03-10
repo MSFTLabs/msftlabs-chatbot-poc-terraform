@@ -1,0 +1,657 @@
+{
+  "version": 4,
+  "terraform_version": "1.14.5",
+  "serial": 54,
+  "lineage": "26662817-28e9-9586-bd42-8096041d1726",
+  "outputs": {},
+  "resources": [
+    {
+      "mode": "managed",
+      "type": "azurerm_resource_group",
+      "name": "main",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "/subscriptions/934600ac-0f19-44b8-b439-b4c5f02d8a7d/resourceGroups/poc03bj-rg",
+            "location": "eastus",
+            "managed_by": "",
+            "name": "poc03bj-rg",
+            "tags": {
+              "environment": "dev",
+              "managed_by": "terraform",
+              "project": "poc03bj"
+            },
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "identity": {
+            "name": "poc03bj-rg",
+            "subscription_id": "934600ac-0f19-44b8-b439-b4c5f02d8a7d"
+          },
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo1NDAwMDAwMDAwMDAwLCJkZWxldGUiOjU0MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMCwidXBkYXRlIjo1NDAwMDAwMDAwMDAwfX0=",
+          "create_before_destroy": true
+        }
+      ]
+    },
+    {
+      "module": "module.chatbot.module.acr",
+      "mode": "data",
+      "type": "azurerm_key_vault_key",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.acr",
+      "mode": "data",
+      "type": "azurerm_user_assigned_identity",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.acr",
+      "mode": "managed",
+      "type": "azurerm_management_lock",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.acr",
+      "mode": "managed",
+      "type": "azurerm_private_endpoint",
+      "name": "this_unmanaged_dns_zone_groups",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.acr",
+      "mode": "managed",
+      "type": "azurerm_private_endpoint_application_security_group_association",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.aks",
+      "mode": "data",
+      "type": "azapi_client_config",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.aks",
+      "mode": "data",
+      "type": "modtm_module_source",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/modtm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.aks",
+      "mode": "managed",
+      "type": "modtm_telemetry",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/modtm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.aks",
+      "mode": "managed",
+      "type": "random_uuid",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/hashicorp/random\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.aks.module.default_agent_pool_data",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.aks.module.default_agent_pool_data",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "this_create_before_destroy",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.app_insights",
+      "mode": "data",
+      "type": "azapi_client_config",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.app_insights",
+      "mode": "data",
+      "type": "modtm_module_source",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/modtm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.app_insights",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "linked_storage_account",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.app_insights",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "monitor_private_link_scope",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.app_insights",
+      "mode": "managed",
+      "type": "azurerm_management_lock",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.app_insights",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.app_insights",
+      "mode": "managed",
+      "type": "modtm_telemetry",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/modtm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.app_insights",
+      "mode": "managed",
+      "type": "random_uuid",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/hashicorp/random\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr",
+      "mode": "data",
+      "type": "azapi_client_config",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr",
+      "mode": "data",
+      "type": "modtm_module_source",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/modtm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "lock",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "role_assignments",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr",
+      "mode": "managed",
+      "type": "azapi_update_resource",
+      "name": "private_dns_zone_soa_record",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr",
+      "mode": "managed",
+      "type": "modtm_telemetry",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/modtm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr",
+      "mode": "managed",
+      "type": "random_uuid",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/hashicorp/random\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr.module.avm_interfaces",
+      "mode": "data",
+      "type": "azapi_client_config",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr.module.avm_interfaces",
+      "mode": "data",
+      "type": "azapi_resource",
+      "name": "customer_managed_key_identity",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr.module.avm_interfaces",
+      "mode": "data",
+      "type": "azapi_resource_list",
+      "name": "role_definitions",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr.module.avm_interfaces",
+      "mode": "data",
+      "type": "modtm_module_source",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/modtm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr.module.avm_interfaces",
+      "mode": "managed",
+      "type": "modtm_telemetry",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/modtm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr.module.avm_interfaces",
+      "mode": "managed",
+      "type": "random_uuid",
+      "name": "role_assignment_name",
+      "provider": "provider[\"registry.terraform.io/hashicorp/random\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr.module.avm_interfaces",
+      "mode": "managed",
+      "type": "random_uuid",
+      "name": "role_assignment_name_private_endpoint",
+      "provider": "provider[\"registry.terraform.io/hashicorp/random\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.dns_acr.module.avm_interfaces",
+      "mode": "managed",
+      "type": "random_uuid",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/hashicorp/random\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "data",
+      "type": "azapi_client_config",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "data",
+      "type": "azapi_resource",
+      "name": "ampls_connections",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "data",
+      "type": "azapi_resource",
+      "name": "ampls_connections_existing",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "data",
+      "type": "azapi_resource",
+      "name": "ampls_existing",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "data",
+      "type": "modtm_module_source",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/modtm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "ampls",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "amplscope",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "data_export",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "nsp_association",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "tables",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azapi_update_resource",
+      "name": "amplscope_update",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azapi_update_resource",
+      "name": "amplscope_update_existing",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azapi_update_resource",
+      "name": "tables",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azapi_update_resource",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azurerm_log_analytics_linked_service",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azurerm_log_analytics_linked_storage_account",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azurerm_management_lock",
+      "name": "amplscope",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azurerm_management_lock",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azurerm_monitor_diagnostic_setting",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azurerm_monitor_private_link_scoped_service",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azurerm_private_endpoint",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azurerm_private_endpoint",
+      "name": "this_unmanaged",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azurerm_private_endpoint_application_security_group_association",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azurerm_private_endpoint_application_security_group_association",
+      "name": "this_unmanaged",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "modtm_telemetry",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/modtm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.log_analytics",
+      "mode": "managed",
+      "type": "random_uuid",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/hashicorp/random\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet",
+      "mode": "data",
+      "type": "azapi_client_config",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet",
+      "mode": "data",
+      "type": "modtm_module_source",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/modtm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet",
+      "mode": "managed",
+      "type": "azurerm_management_lock",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "vnet_level",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet",
+      "mode": "managed",
+      "type": "modtm_telemetry",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/azure/modtm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet",
+      "mode": "managed",
+      "type": "random_uuid",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/hashicorp/random\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet.module.subnet[\"aks\"]",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "subnet_ipam",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet.module.subnet[\"aks\"]",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "subnet",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet.module.subnet[\"bastion\"]",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "subnet_ipam",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet.module.subnet[\"bastion\"]",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "subnet",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet.module.subnet[\"jumpbox\"]",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "subnet_ipam",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet.module.subnet[\"jumpbox\"]",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "subnet",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet.module.subnet[\"postgres\"]",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "subnet_ipam",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet.module.subnet[\"postgres\"]",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "subnet",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet.module.subnet[\"private_endpoints\"]",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "subnet_ipam",
+      "provider": "provider[\"registry.terraform.io/azure/azapi\"]",
+      "instances": []
+    },
+    {
+      "module": "module.chatbot.module.vnet.module.subnet[\"private_endpoints\"]",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "subnet",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": []
+    }
+  ],
+  "check_results": null
+}
