@@ -1,0 +1,30 @@
+<div class="chat-container">
+  <div class="messages">
+    <div
+      *ngFor="let msg of messages"
+      class="message"
+      [class.user]="msg.role === 'user'"
+      [class.assistant]="msg.role === 'assistant'"
+    >
+      <div class="bubble">{{ msg.content }}</div>
+    </div>
+
+    <div *ngIf="loading" class="message assistant">
+      <div class="bubble typing">Thinking&hellip;</div>
+    </div>
+
+    <div *ngIf="error" class="alert-error">{{ error }}</div>
+
+    <div #scrollTarget></div>
+  </div>
+
+  <div class="input-bar">
+    <textarea
+      [(ngModel)]="input"
+      (keydown)="onKeydown($event)"
+      placeholder="Ask a question…"
+      rows="1"
+    ></textarea>
+    <button [disabled]="loading || !input.trim()" (click)="send()">Send</button>
+  </div>
+</div>

@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app2
+  namespace: poc
+  labels:
+    app: app2
+    app.kubernetes.io/name: app2
+    app.kubernetes.io/part-of: chatbot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app2
+  template:
+    metadata:
+      labels:
+        app: app2
+        azure.workload.identity/use: "true"
+    spec:
+      containers:
+        - name: app2
+          # Image tag is replaced by CI/CD with the commit SHA
+          image: __ACR_LOGIN_SERVER__/app2:latest
+          ports:
+            - containerPort: 3000
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "3000"
+            - name: AZURE_OPENAI_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: app2-config
+                  key: AZURE_OPENAI_ENDPOINT
+            - name: AZURE_OPENAI_DEPLOYMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: app2-config
+                  key: AZURE_OPENAI_DEPLOYMENT
+            - name: AZURE_OPENAI_EMBEDDING_DEPLOYMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: app2-config
+                  key: AZURE_OPENAI_EMBEDDING_DEPLOYMENT
+            - name: PGHOST
+              valueFrom:
+                configMapKeyRef:
+                  name: app2-config
+                  key: PGHOST
+            - name: PGDATABASE
+              valueFrom:
+                configMapKeyRef:
+                  name: app2-config
+                  key: PGDATABASE
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: app2-secrets
+                  key: PGUSER
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app2-secrets
+                  key: PGPASSWORD
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app2
+  namespace: poc
+  labels:
+    app: app2
+spec:
+  type: LoadBalancer
+  selector:
+    app: app2
+  ports:
+    - port: 80
+      targetPort: 3000
+      protocol: TCP
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app2-config
+  namespace: poc
+data:
+  # Replace placeholders after terraform apply
+  AZURE_OPENAI_ENDPOINT: "__OPENAI_ENDPOINT__"
+  AZURE_OPENAI_DEPLOYMENT: "gpt-4o"
+  AZURE_OPENAI_EMBEDDING_DEPLOYMENT: "text-embedding-ada-002"
+  PGHOST: "__POSTGRES_FQDN__"
+  PGDATABASE: "chatbot"

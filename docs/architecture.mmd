@@ -1,0 +1,60 @@
+flowchart TB
+
+%% ── Clients ──
+User([User / Browser])
+
+%% ── Networking ──
+subgraph VNET["Azure Virtual Network (10.0.0.0/16)"]
+  direction TB
+
+  subgraph AKS_SUBNET["snet-aks (10.0.4.0/22)"]
+    AKS["AKS Cluster\n(system pool 1-3 nodes)"]
+    APP1["app1 — File Upload\nNode 20 + Angular 18"]
+    APP2["app2 — RAG Chat\nNode 20 + Angular 18"]
+  end
+
+  subgraph PE_SUBNET["snet-private-endpoints (10.0.1.0/24)"]
+    ACR_PE["ACR Private Endpoint"]
+  end
+
+  subgraph PG_SUBNET["snet-postgres (10.0.8.0/24)"]
+    POSTGRES["Azure Database for PostgreSQL\nFlexible Server + pgVector"]
+  end
+
+  subgraph BASTION_SUBNET["AzureBastionSubnet (10.0.2.0/26)"]
+    BASTION["Azure Bastion"]
+  end
+
+  subgraph JUMPBOX_SUBNET["snet-jumpbox (10.0.3.0/24)"]
+    JUMPBOX["Ubuntu 22.04 Jumpbox"]
+  end
+end
+
+%% ── PaaS ──
+ACR["Azure Container Registry\n(Premium)"]
+STORAGE["Azure Storage Account\n(cxdrops container)"]
+OPENAI["Azure OpenAI\nGPT-4o + Embeddings"]
+LAW["Log Analytics Workspace"]
+AI["Application Insights"]
+KV["Azure Key Vault"]
+
+%% ── Flows ──
+User -->|HTTPS| AKS
+AKS --> APP1
+AKS --> APP2
+APP1 -->|Managed Identity| STORAGE
+APP2 -->|Managed Identity| OPENAI
+APP2 -->|pgVector similarity search| POSTGRES
+AKS -->|AcrPull via kubelet MI| ACR_PE
+ACR_PE --- ACR
+AKS -.->|Diagnostics| LAW
+APP1 -.->|Telemetry| AI
+APP2 -.->|Telemetry| AI
+AI -.-> LAW
+BASTION --> JUMPBOX
+
+FacilityMCP --> Backend
+PolicyMCP --> Backend
+
+Backend -->|Response| UI
+UI --> User

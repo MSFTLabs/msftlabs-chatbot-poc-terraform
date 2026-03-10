@@ -1,0 +1,243 @@
+
+name: Deploy Application
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        type: choice
+        options:
+          - poc
+          - dev
+          - staging
+          - prod
+      app:
+        description: "Application to deploy"
+        required: true
+        type: choice
+        options:
+          - all
+          - app1
+          - app2
+
+permissions:
+  contents: read
+
+env:
+  ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  ARM_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+  ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+jobs:
+  # ----------------------------------------------------------------
+  # Resolve ACR details from Terraform outputs so they stay in sync
+  # with infrastructure without duplicating names in repo secrets.
+  # ----------------------------------------------------------------
+  resolve-acr:
+    name: Resolve ACR from Terraform State
+    runs-on: ubuntu-latest
+    outputs:
+      acr_login_server: ${{ steps.tf.outputs.acr_login_server }}
+      acr_name: ${{ steps.tf.outputs.acr_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login (SPN)
+        uses: azure/login@v2
+        with:
+          creds: '{"clientId":"${{ secrets.AZURE_CLIENT_ID }}","clientSecret":"${{ secrets.AZURE_CLIENT_SECRET }}","subscriptionId":"${{ secrets.AZURE_SUBSCRIPTION_ID }}","tenantId":"${{ secrets.AZURE_TENANT_ID }}"}'
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.12"
+          terraform_wrapper: false
+
+      - name: Terraform Init (read-only)
+        working-directory: terraform
+        run: |
+          APP_PREFIX="${{ vars.APP_PREFIX }}"
+          SA_NAME="$(echo "${APP_PREFIX}tfstate" | tr -d '-' | head -c 24)"
+          terraform init \
+            -backend-config="resource_group_name=${APP_PREFIX}-tfstate" \
+            -backend-config="storage_account_name=${SA_NAME}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=${{ github.event.inputs.environment || vars.ENVIRONMENT || 'poc' }}.tfstate" \
+            -backend-config="use_azuread_auth=true"
+
+      - name: Read ACR outputs
+        id: tf
+        working-directory: terraform
+        run: |
+          echo "acr_login_server=$(terraform output -raw acr_login_server)" >> "$GITHUB_OUTPUT"
+          echo "acr_name=$(terraform output -raw acr_name)"                >> "$GITHUB_OUTPUT"
+
+  detect-changes:
+    name: Detect Changed Apps
+    runs-on: ubuntu-latest
+    outputs:
+      app1: ${{ steps.changes.outputs.app1 }}
+      app2: ${{ steps.changes.outputs.app2 }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect changes
+        id: changes
+        run: |
+          APP="${{ github.event.inputs.app || 'all' }}"
+          if [[ "$APP" == "all" || "$APP" == "app1" ]]; then
+            echo "app1=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app1=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [[ "$APP" == "all" || "$APP" == "app2" ]]; then
+            echo "app2=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app2=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-app1:
+    name: Build & Push app1
+    needs: [detect-changes, resolve-acr]
+    if: needs.detect-changes.outputs.app1 == 'true'
+    runs-on: ubuntu-latest
+    env:
+      REGISTRY: ${{ needs.resolve-acr.outputs.acr_login_server }}
+      ACR_NAME: ${{ needs.resolve-acr.outputs.acr_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login (SPN)
+        uses: azure/login@v2
+        with:
+          creds: '{"clientId":"${{ secrets.AZURE_CLIENT_ID }}","clientSecret":"${{ secrets.AZURE_CLIENT_SECRET }}","subscriptionId":"${{ secrets.AZURE_SUBSCRIPTION_ID }}","tenantId":"${{ secrets.AZURE_TENANT_ID }}"}'
+
+      - name: ACR Login
+        run: az acr login --name "${{ env.ACR_NAME }}"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: src/app1/web/package-lock.json
+
+      - name: Install & Build app1
+        working-directory: src/app1/web
+        run: |
+          npm ci
+          npm run build -- --configuration production
+
+      - name: Build & Push Docker image
+        working-directory: src/app1
+        run: |
+          TAG="${{ env.REGISTRY }}/app1:${{ github.sha }}"
+          docker build -t "$TAG" -t "${{ env.REGISTRY }}/app1:latest" .
+          docker push "$TAG"
+          docker push "${{ env.REGISTRY }}/app1:latest"
+
+  build-app2:
+    name: Build & Push app2
+    needs: [detect-changes, resolve-acr]
+    if: needs.detect-changes.outputs.app2 == 'true'
+    runs-on: ubuntu-latest
+    env:
+      REGISTRY: ${{ needs.resolve-acr.outputs.acr_login_server }}
+      ACR_NAME: ${{ needs.resolve-acr.outputs.acr_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login (SPN)
+        uses: azure/login@v2
+        with:
+          creds: '{"clientId":"${{ secrets.AZURE_CLIENT_ID }}","clientSecret":"${{ secrets.AZURE_CLIENT_SECRET }}","subscriptionId":"${{ secrets.AZURE_SUBSCRIPTION_ID }}","tenantId":"${{ secrets.AZURE_TENANT_ID }}"}'
+
+      - name: ACR Login
+        run: az acr login --name "${{ env.ACR_NAME }}"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: src/app2/web/package-lock.json
+
+      - name: Install & Build app2
+        working-directory: src/app2/web
+        run: |
+          npm ci
+          npm run build -- --configuration production
+
+      - name: Build & Push Docker image
+        working-directory: src/app2
+        run: |
+          TAG="${{ env.REGISTRY }}/app2:${{ github.sha }}"
+          docker build -t "$TAG" -t "${{ env.REGISTRY }}/app2:latest" .
+          docker push "$TAG"
+          docker push "${{ env.REGISTRY }}/app2:latest"
+
+  deploy:
+    name: Deploy to AKS
+    needs: [resolve-acr, build-app1, build-app2]
+    if: |
+      always() &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      !contains(needs.*.result, 'failure')
+    runs-on: ubuntu-latest
+    env:
+      REGISTRY: ${{ needs.resolve-acr.outputs.acr_login_server }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login (SPN)
+        uses: azure/login@v2
+        with:
+          creds: '{"clientId":"${{ secrets.AZURE_CLIENT_ID }}","clientSecret":"${{ secrets.AZURE_CLIENT_SECRET }}","subscriptionId":"${{ secrets.AZURE_SUBSCRIPTION_ID }}","tenantId":"${{ secrets.AZURE_TENANT_ID }}"}'
+
+      - name: Get AKS Credentials
+        run: |
+          APP_PREFIX="${{ vars.APP_PREFIX }}"
+          ENV="${{ github.event.inputs.environment || vars.ENVIRONMENT || 'poc' }}"
+          RG="${APP_PREFIX}-rg"
+          AKS="${APP_PREFIX}-aks"
+          az aks get-credentials \
+            --resource-group "$RG" \
+            --name "$AKS" \
+            --overwrite-existing
+
+      - name: Deploy app1 to AKS
+        if: needs.build-app1.result == 'success'
+        run: |
+          kubectl set image deployment/app1 \
+            app1="${{ env.REGISTRY }}/app1:${{ github.sha }}" \
+            --namespace ${{ github.event.inputs.environment || vars.ENVIRONMENT || 'poc' }}
+          kubectl rollout status deployment/app1 \
+            --namespace ${{ github.event.inputs.environment || vars.ENVIRONMENT || 'poc' }} \
+            --timeout=300s
+
+      - name: Deploy app2 to AKS
+        if: needs.build-app2.result == 'success'
+        run: |
+          kubectl set image deployment/app2 \
+            app2="${{ env.REGISTRY }}/app2:${{ github.sha }}" \
+            --namespace ${{ github.event.inputs.environment || vars.ENVIRONMENT || 'poc' }}
+          kubectl rollout status deployment/app2 \
+            --namespace ${{ github.event.inputs.environment || vars.ENVIRONMENT || 'poc' }} \
+            --timeout=300s

@@ -1,0 +1,36 @@
+<section class="upload-area" (dragover)="onDragOver($event)" (drop)="onDrop($event)">
+  <p>Drag and drop files here, or click to browse</p>
+  <p class="hint">Allowed: PDF, DOC, DOCX, TXT, CSV, JSON &mdash; Max 50 MB per file</p>
+  <input
+    type="file"
+    multiple
+    accept=".pdf,.doc,.docx,.txt,.csv,.json"
+    (change)="onFilesSelected($event)"
+    #fileInput
+    hidden
+  />
+  <button class="btn btn-secondary" (click)="fileInput.click()">Browse Files</button>
+</section>
+
+<div *ngIf="selectedFiles.length > 0" class="file-list">
+  <h3>Selected Files</h3>
+  <ul>
+    <li *ngFor="let file of selectedFiles; let i = index">
+      <span class="file-name">{{ file.name }}</span>
+      <span class="file-size">({{ (file.size / 1024).toFixed(1) }} KB)</span>
+      <button class="btn-remove" (click)="removeFile(i)">&times;</button>
+    </li>
+  </ul>
+  <button class="btn btn-primary" [disabled]="uploading" (click)="upload()">
+    {{ uploading ? 'Uploading…' : 'Upload' }}
+  </button>
+</div>
+
+<div *ngIf="error" class="alert alert-error">{{ error }}</div>
+
+<div *ngIf="results" class="results">
+  <h3>Upload Complete</h3>
+  <ul>
+    <li *ngFor="let item of results.uploaded">{{ item.name }}</li>
+  </ul>
+</div>

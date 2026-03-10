@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app1
+  namespace: poc
+  labels:
+    app: app1
+    app.kubernetes.io/name: app1
+    app.kubernetes.io/part-of: chatbot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app1
+  template:
+    metadata:
+      labels:
+        app: app1
+        azure.workload.identity/use: "true"
+    spec:
+      containers:
+        - name: app1
+          # Image tag is replaced by CI/CD with the commit SHA
+          image: __ACR_LOGIN_SERVER__/app1:latest
+          ports:
+            - containerPort: 3000
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "3000"
+            - name: AZURE_STORAGE_ACCOUNT_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: app1-config
+                  key: AZURE_STORAGE_ACCOUNT_NAME
+            - name: AZURE_STORAGE_CONTAINER
+              value: "cxdrops"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app1
+  namespace: poc
+  labels:
+    app: app1
+spec:
+  type: LoadBalancer
+  selector:
+    app: app1
+  ports:
+    - port: 80
+      targetPort: 3000
+      protocol: TCP
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app1-config
+  namespace: poc
+data:
+  # Set to actual Storage Account name after terraform apply
+  AZURE_STORAGE_ACCOUNT_NAME: "__STORAGE_ACCOUNT_NAME__"

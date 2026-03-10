@@ -1,0 +1,219 @@
+name: Deploy Infrastructure
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "terraform/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "terraform/**"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        type: choice
+        options:
+          - poc
+          - dev
+          - staging
+          - prod
+
+permissions:
+  contents: read
+
+env:
+  TF_DIR: terraform
+  ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  ARM_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+  ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+jobs:
+  # ----------------------------------------------------------------
+  # Bootstrap: create / verify the tfstate storage account and
+  # container via AzCLI before any Terraform command runs.
+  # Resource group name: <APP_PREFIX>-tfstate
+  # ----------------------------------------------------------------
+  bootstrap-state:
+    name: Bootstrap Terraform State Storage
+    runs-on: ubuntu-latest
+    outputs:
+      resource_group: ${{ steps.state.outputs.resource_group }}
+      storage_account: ${{ steps.state.outputs.storage_account }}
+      container_name: ${{ steps.state.outputs.container_name }}
+    steps:
+      - name: Azure Login (SPN)
+        uses: azure/login@v2
+        with:
+          creds: '{"clientId":"${{ secrets.AZURE_CLIENT_ID }}","clientSecret":"${{ secrets.AZURE_CLIENT_SECRET }}","subscriptionId":"${{ secrets.AZURE_SUBSCRIPTION_ID }}","tenantId":"${{ secrets.AZURE_TENANT_ID }}"}'
+
+      - name: Create or verify state storage
+        id: state
+        run: |
+          set -euo pipefail
+
+          APP_PREFIX="${{ vars.APP_PREFIX }}"
+          LOCATION="${{ vars.LOCATION || 'eastus' }}"
+          RG_NAME="${APP_PREFIX}-tfstate"
+          # Storage account names: alphanumeric only, max 24 chars
+          SA_NAME="$(echo "${APP_PREFIX}tfstate" | tr -d '-' | head -c 24)"
+          CONTAINER="tfstate"
+
+          echo "resource_group=${RG_NAME}"     >> "$GITHUB_OUTPUT"
+          echo "storage_account=${SA_NAME}"    >> "$GITHUB_OUTPUT"
+          echo "container_name=${CONTAINER}"   >> "$GITHUB_OUTPUT"
+
+          # Resource group
+          az group create \
+            --name "$RG_NAME" \
+            --location "$LOCATION" \
+            --output none
+
+          # Storage account (idempotent)
+          if ! az storage account show --name "$SA_NAME" --resource-group "$RG_NAME" &>/dev/null; then
+            az storage account create \
+              --name "$SA_NAME" \
+              --resource-group "$RG_NAME" \
+              --location "$LOCATION" \
+              --sku Standard_LRS \
+              --kind StorageV2 \
+              --min-tls-version TLS1_2 \
+              --allow-blob-public-access false \
+              --https-only true \
+              --output none
+          fi
+
+          # Blob container (idempotent)
+          az storage container create \
+            --name "$CONTAINER" \
+            --account-name "$SA_NAME" \
+            --auth-mode login \
+            --output none 2>/dev/null || true
+
+          # Ensure the SPN has Storage Blob Data Contributor so
+          # Terraform can read/write state with Azure AD auth.
+          SPN_OID=$(az ad sp show --id "$ARM_CLIENT_ID" --query id -o tsv)
+          SA_ID=$(az storage account show \
+            --name "$SA_NAME" \
+            --resource-group "$RG_NAME" \
+            --query id -o tsv)
+
+          EXISTING=$(az role assignment list \
+            --assignee "$SPN_OID" \
+            --scope "$SA_ID" \
+            --role "Storage Blob Data Contributor" \
+            --query "[].id" -o tsv)
+
+          if [ -z "$EXISTING" ]; then
+            az role assignment create \
+              --assignee-object-id "$SPN_OID" \
+              --assignee-principal-type ServicePrincipal \
+              --role "Storage Blob Data Contributor" \
+              --scope "$SA_ID" \
+              --output none
+          fi
+
+          echo "State storage verified: ${SA_NAME}/${CONTAINER} in ${RG_NAME}"
+
+  # ----------------------------------------------------------------
+  plan
+  # ----------------------------------------------------------------
+  plan:
+    name: Terraform Plan
+    needs: bootstrap-state
+    runs-on: ubuntu-latest
+    env:
+      TF_STATE_RG: ${{ needs.bootstrap-state.outputs.resource_group }}
+      TF_STATE_SA: ${{ needs.bootstrap-state.outputs.storage_account }}
+      TF_STATE_CONTAINER: ${{ needs.bootstrap-state.outputs.container_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login (SPN)
+        uses: azure/login@v2
+        with:
+          creds: '{"clientId":"${{ secrets.AZURE_CLIENT_ID }}","clientSecret":"${{ secrets.AZURE_CLIENT_SECRET }}","subscriptionId":"${{ secrets.AZURE_SUBSCRIPTION_ID }}","tenantId":"${{ secrets.AZURE_TENANT_ID }}"}'
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.12"
+
+      - name: Terraform Init
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform init \
+            -backend-config="resource_group_name=${TF_STATE_RG}" \
+            -backend-config="storage_account_name=${TF_STATE_SA}" \
+            -backend-config="container_name=${TF_STATE_CONTAINER}" \
+            -backend-config="key=${{ github.event.inputs.environment || vars.ENVIRONMENT || 'poc' }}.tfstate" \
+            -backend-config="use_azuread_auth=true"
+
+      - name: Terraform Validate
+        working-directory: ${{ env.TF_DIR }}
+        run: terraform validate
+
+      - name: Terraform Plan
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform plan \
+            -var-file="envs/${{ github.event.inputs.environment || vars.ENVIRONMENT || 'poc' }}.tfvars" \
+            -out=tfplan
+
+      - name: Upload Plan Artifact
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-${{ github.event.inputs.environment || vars.ENVIRONMENT || 'poc' }}
+          path: ${{ env.TF_DIR }}/tfplan
+          retention-days: 5
+
+  # ----------------------------------------------------------------
+  # apply
+  # ----------------------------------------------------------------
+  apply:
+    name: Terraform Apply
+    needs: [bootstrap-state, plan]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    env:
+      TF_STATE_RG: ${{ needs.bootstrap-state.outputs.resource_group }}
+      TF_STATE_SA: ${{ needs.bootstrap-state.outputs.storage_account }}
+      TF_STATE_CONTAINER: ${{ needs.bootstrap-state.outputs.container_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login (SPN)
+        uses: azure/login@v2
+        with:
+          creds: '{"clientId":"${{ secrets.AZURE_CLIENT_ID }}","clientSecret":"${{ secrets.AZURE_CLIENT_SECRET }}","subscriptionId":"${{ secrets.AZURE_SUBSCRIPTION_ID }}","tenantId":"${{ secrets.AZURE_TENANT_ID }}"}'
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.12"
+
+      - name: Terraform Init
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform init \
+            -backend-config="resource_group_name=${TF_STATE_RG}" \
+            -backend-config="storage_account_name=${TF_STATE_SA}" \
+            -backend-config="container_name=${TF_STATE_CONTAINER}" \
+            -backend-config="key=${{ github.event.inputs.environment || vars.ENVIRONMENT || 'poc' }}.tfstate" \
+            -backend-config="use_azuread_auth=true"
+
+      - name: Download Plan Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan-${{ github.event.inputs.environment || vars.ENVIRONMENT || 'poc' }}
+          path: ${{ env.TF_DIR }}
+
+      - name: Terraform Apply
+        working-directory: ${{ env.TF_DIR }}
+        run: terraform apply -auto-approve tfplan

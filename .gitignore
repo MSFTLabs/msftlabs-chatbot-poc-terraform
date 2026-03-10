@@ -1,0 +1,27 @@
+*.prompt
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfplan
+.terraform.lock.hcl
+
+# Node
+node_modules/
+dist/
+.angular/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# AZD
+.azure/
+terraform/backend_override.tf
+terraform/azd.auto.tfvars

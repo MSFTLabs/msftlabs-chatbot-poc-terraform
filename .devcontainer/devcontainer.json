@@ -1,0 +1,38 @@
+{
+  "name": "ADS-ChatBot Dev",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-20-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/azure-cli:1": {},
+    "ghcr.io/azure/azure-dev/azd:latest": {},
+    "ghcr.io/devcontainers/features/terraform:1": {
+      "version": "1.12"
+    },
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
+      "kubectl": "latest",
+      "helm": "latest",
+      "minikube": "none"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "hashicorp.terraform",
+        "ms-azuretools.vscode-azureterraform",
+        "Angular.ng-template",
+        "ms-azuretools.vscode-docker",
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "ms-kubernetes-tools.vscode-kubernetes-tools",
+        "mermaidchart.vscode-mermaid-chart",
+        "vstirbu.vscode-mermaid-preview"
+      ],
+      "settings": {
+        "terraform.languageServer.enable": true,
+        "editor.formatOnSave": true
+      }
+    }
+  },
+  "postCreateCommand": "az upgrade --yes 2>/dev/null; cd terraform && terraform init -backend=false; echo 'Run azd up to provision and deploy.'",
+  "remoteUser": "node"
+}

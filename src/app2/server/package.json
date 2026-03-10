@@ -1,0 +1,28 @@
+{
+  "name": "app2-chat-server",
+  "version": "1.0.0",
+  "description": "RAG chat API — Azure OpenAI + PostgreSQL pgVector",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts"
+  },
+  "dependencies": {
+    "@azure/identity": "^4.7.0",
+    "express": "^4.21.2",
+    "helmet": "^8.1.0",
+    "openai": "^4.85.0",
+    "pg": "^8.13.3",
+    "pgvector": "^0.2.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.2",
+    "@types/node": "^22.15.0",
+    "@types/pg": "^8.11.11",
+    "typescript": "~5.5.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
